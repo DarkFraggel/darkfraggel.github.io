@@ -8,7 +8,8 @@ class TibberPriceCard extends HTMLElement {
       current_entity: 'sensor.electricity_price_bastorp_255',
       ...config,
     };
-    this.mode = this.config.default_mode || 'today';
+    this.mode = this.config.default_mode || 'two';
+    this._modeChosen = false;
   }
 
   set hass(hass) {
@@ -32,8 +33,7 @@ class TibberPriceCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; --card-bg:#111c2e; --panel-bg:#171f31; --text:#f4f6fa; --muted:#9ca8ba; }
-        .card { height:220px; border-radius:18px; background:var(--card-bg); color:var(--text); overflow:hidden; padding:6px 8px; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-        .top { height:78px; text-align:center; position:relative; }
+        .card { height:176px; border-radius:18px; background:var(--card-bg); color:var(--text); overflow:hidden; padding:6px 8px; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
         .ring { width:72px; height:72px; margin:0 auto 2px; position:relative; }
         .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
         .ring-track { fill:none; stroke:#26354a; stroke-width:15; }
@@ -44,7 +44,7 @@ class TibberPriceCard extends HTMLElement {
         .interval { margin-top:3px; color:#aeb7c4; font-size:9px; }
         .average { position:absolute; left:84px; top:20px; font-size:16px; line-height:1.1; font-weight:650; }
         .taxnote { position:absolute; left:84px; top:44px; color:#9da7b6; font-size:8px; line-height:1.2; white-space:nowrap; }
-        .chart-wrap { height:96px; width:100%; position:relative; }
+        .chart-wrap { height:132px; width:100%; position:relative; }
         .chart-wrap svg { width:100%; height:100%; display:block; }
         .axis { fill:#8f99a8; font-size:10px; }
         .grid { stroke:#27384e; stroke-width:1; }
@@ -61,18 +61,9 @@ class TibberPriceCard extends HTMLElement {
         .tab { appearance:none; border:0; background:transparent; color:#dfe4ec; font-size:11px; line-height:1; font-weight:720; white-space:nowrap; cursor:pointer; }
         .tab.active { background:#1d2638; color:#fff; margin:2px; border-radius:14px; box-shadow:0 1px 5px #0005; }
         .status { position:absolute; right:20px; top:18px; color:#718096; font-size:12px; }
-        @media (max-width:900px) { .card{height:220px;padding:6px 8px}.top{height:78px}.ring{width:72px;height:72px}.current{font-size:17px}.interval{font-size:9px}.average{font-size:16px}.taxnote{font-size:8px}.chart-wrap{height:96px}.tab{font-size:11px} }
+        @media (max-width:900px) { .card{height:176px;padding:6px 8px}.chart-wrap{height:132px}.tab{font-size:11px} }
       </style>
       <div class="card">
-        <div class="top">
-          <div class="status"></div>
-          <div class="ring">
-            <svg viewBox="0 0 282 282"><circle class="ring-track" cx="141" cy="141" r="126"></circle><circle class="ring-progress" cx="141" cy="141" r="126"></circle></svg>
-            <div class="ring-content"><div class="current">— <small>öre</small></div><div class="interval">—</div></div>
-          </div>
-          <div class="average">Snittpris: — öre</div>
-          <div class="taxnote">Inklusive skatter, påslag och nätavgifter</div>
-        </div>
         <div class="chart-wrap"></div>
         <div class="tabs">
           <button class="tab active" data-mode="today">I dag</button>
@@ -83,6 +74,7 @@ class TibberPriceCard extends HTMLElement {
 
     this.shadowRoot.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
       this.mode = button.dataset.mode;
+      this._modeChosen = true;
       this.shadowRoot.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === button));
       this._render();
     }));
@@ -117,10 +109,14 @@ class TibberPriceCard extends HTMLElement {
       if (!rows?.length) throw new Error('Inga Tibber-priser kunde hämtas');
       this._rows = rows.map(p => ({ time: new Date(p.start_time), price: Number(p.price) * 100 }));
       this._lastFetch = Date.now();
+      this._applyAvailableDefault();
       this._render();
     } catch (error) {
       this._rows = this._rowsFromHelpers();
-      if (this._rows.length) this._render();
+      if (this._rows.length) {
+        this._applyAvailableDefault();
+        this._render();
+      }
       else {
         const status = this.shadowRoot.querySelector('.status');
         if (status) status.textContent = 'Priser ej tillgängliga';
@@ -128,6 +124,19 @@ class TibberPriceCard extends HTMLElement {
     } finally {
       this._loading = false;
     }
+  }
+
+  _applyAvailableDefault() {
+    if (this._modeChosen) return;
+    const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(0, 0, 0, 0);
+    const hasTomorrow = (this._rows || []).some(p => p.time >= tomorrow);
+    this.mode = hasTomorrow ? 'two' : 'today';
+    this.shadowRoot.querySelectorAll('.tab').forEach(button => {
+      button.classList.toggle('active', button.dataset.mode === this.mode);
+    });
   }
 
   _rowsFromHelpers() {
@@ -176,16 +185,6 @@ class TibberPriceCard extends HTMLElement {
     const average = prices.reduce((a,b)=>a+b,0)/prices.length;
     const min = Math.min(...prices);
     const max = Math.max(...prices);
-
-    const ringProgress = this.shadowRoot.querySelector('.ring-progress');
-    const circumference = 2*Math.PI*126;
-    ringProgress.style.strokeDasharray = `${circumference}`;
-    const progress = max === min ? 0.5 : Math.max(.05, Math.min(1,(currentPrice-min)/(max-min)));
-    ringProgress.style.strokeDashoffset = `${circumference*(1-progress*.92)}`;
-
-    this.shadowRoot.querySelector('.current').innerHTML = `${Math.round(currentPrice)} <small>öre</small>`;
-    this.shadowRoot.querySelector('.interval').textContent = `${hhmm(quarter)} – ${hhmm(endQuarter)}`;
-    this.shadowRoot.querySelector('.average').textContent = `Snittpris: ${Math.round(average)} öre`;
 
     this._renderChart(rows, start, end, now, average);
   }
@@ -253,7 +252,7 @@ class TibberPriceCard extends HTMLElement {
     </svg>`;
   }
 
-  getCardSize() { return 3; }
+  getCardSize() { return 2; }
 }
 customElements.define('tibber-price-card', TibberPriceCard);
 window.customCards = window.customCards || [];

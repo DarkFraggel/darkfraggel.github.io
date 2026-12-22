@@ -32,19 +32,19 @@ class TibberPriceCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; --card-bg:#111c2e; --panel-bg:#171f31; --text:#f4f6fa; --muted:#9ca8ba; }
-        .card { min-height:780px; border-radius:24px; background:var(--card-bg); color:var(--text); overflow:hidden; padding:18px 20px 16px; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
-        .top { height:330px; text-align:center; position:relative; }
-        .ring { width:282px; height:282px; margin:0 auto 2px; position:relative; }
+        .card { height:660px; border-radius:24px; background:var(--card-bg); color:var(--text); overflow:hidden; padding:10px 14px 10px; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+        .top { height:290px; text-align:center; position:relative; }
+        .ring { width:220px; height:220px; margin:0 auto 2px; position:relative; }
         .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
         .ring-track { fill:none; stroke:#26354a; stroke-width:15; }
         .ring-progress { fill:none; stroke:#ef7b32; stroke-width:15; stroke-linecap:round; filter:drop-shadow(0 4px 9px #ef7b3270); transition:stroke-dashoffset .4s; }
         .ring-content { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-        .current { font-size:58px; line-height:1; font-weight:760; letter-spacing:-2px; }
-        .current small { font-size:30px; margin-left:10px; letter-spacing:0; font-weight:600; }
-        .interval { margin-top:12px; color:#aeb7c4; font-size:27px; }
-        .average { font-size:42px; font-weight:650; }
-        .taxnote { margin-top:8px; color:#9da7b6; font-size:25px; }
-        .chart-wrap { height:340px; width:100%; position:relative; }
+        .current { font-size:48px; line-height:1; font-weight:760; letter-spacing:-2px; }
+        .current small { font-size:24px; margin-left:8px; letter-spacing:0; font-weight:600; }
+        .interval { margin-top:8px; color:#aeb7c4; font-size:22px; }
+        .average { font-size:34px; line-height:1.1; font-weight:650; margin-top:-2px; }
+        .taxnote { margin-top:5px; color:#9da7b6; font-size:17px; line-height:1.2; }
+        .chart-wrap { height:290px; width:100%; position:relative; }
         .chart-wrap svg { width:100%; height:100%; display:block; }
         .axis { fill:#8f99a8; font-size:20px; }
         .grid { stroke:#27384e; stroke-width:1; }
@@ -57,11 +57,11 @@ class TibberPriceCard extends HTMLElement {
         .now-dot-outer { fill:#ef9a61; stroke:#8f5a3d; stroke-width:7; }
         .now-dot-inner { fill:#222a38; }
         .day-label { fill:#afb8c5; font-size:29px; font-weight:500; text-anchor:middle; }
-        .tabs { height:78px; margin-top:10px; display:grid; grid-template-columns:1fr 1fr 1fr; border-radius:39px; background:#5a606f; overflow:hidden; }
-        .tab { appearance:none; border:0; background:transparent; color:#dfe4ec; font-size:29px; font-weight:720; cursor:pointer; }
-        .tab.active { background:#1d2638; color:#fff; margin:5px; border-radius:34px; box-shadow:0 2px 10px #0005; }
+        .tabs { height:60px; margin-top:8px; display:grid; grid-template-columns:1fr 1fr 1fr; border-radius:30px; background:#5a606f; overflow:hidden; }
+        .tab { appearance:none; border:0; background:transparent; color:#dfe4ec; font-size:22px; line-height:1; font-weight:720; white-space:nowrap; cursor:pointer; }
+        .tab.active { background:#1d2638; color:#fff; margin:4px; border-radius:26px; box-shadow:0 2px 10px #0005; }
         .status { position:absolute; right:20px; top:18px; color:#718096; font-size:12px; }
-        @media (max-width:900px) { .card{min-height:720px;padding:12px}.top{height:300px}.ring{width:250px;height:250px}.current{font-size:52px}.interval{font-size:24px}.average{font-size:38px}.taxnote{font-size:21px}.chart-wrap{height:320px}.tab{font-size:24px} }
+        @media (max-width:900px) { .card{height:660px;padding:10px 12px}.top{height:290px}.ring{width:220px;height:220px}.current{font-size:48px}.interval{font-size:22px}.average{font-size:34px}.taxnote{font-size:17px}.chart-wrap{height:290px}.tab{font-size:22px} }
       </style>
       <div class="card">
         <div class="top">
@@ -253,7 +253,7 @@ class TibberPriceCard extends HTMLElement {
     </svg>`;
   }
 
-  getCardSize() { return 12; }
+  getCardSize() { return 9; }
 }
 customElements.define('tibber-price-card', TibberPriceCard);
 window.customCards = window.customCards || [];

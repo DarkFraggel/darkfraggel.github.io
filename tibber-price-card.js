@@ -46,7 +46,7 @@ class TibberPriceCard extends HTMLElement {
         .taxnote { position:absolute; left:84px; top:44px; color:#9da7b6; font-size:8px; line-height:1.2; white-space:nowrap; }
         .chart-wrap { height:132px; width:100%; position:relative; }
         .chart-wrap svg { width:100%; height:100%; display:block; }
-        .axis { fill:#aeb8c7; font-size:22px; font-weight:560; }
+        .axis { fill:#bac4d1; font-size:38px; font-weight:650; }
         .grid { stroke:#27384e; stroke-width:1; }
         .divider { stroke:#65748a; stroke-width:1.5; stroke-dasharray:2 2; }
         .area-high { fill:url(#highGradient); }
@@ -56,9 +56,9 @@ class TibberPriceCard extends HTMLElement {
         .now-line { stroke:#8090a5; stroke-width:2; }
         .now-dot-outer { fill:#ef9a61; stroke:#8f5a3d; stroke-width:7; }
         .now-dot-inner { fill:#222a38; }
-        .day-label { fill:#afb8c5; font-size:16px; font-weight:600; text-anchor:middle; }
+        .day-label { fill:#d0d6df; font-size:28px; font-weight:650; text-anchor:middle; }
         .status { position:absolute; right:20px; top:18px; color:#718096; font-size:12px; }
-        @media (max-width:900px) { .card{height:176px;padding:6px 8px}.chart-wrap{height:132px}.axis{font-size:22px}.day-label{font-size:16px} }
+        @media (max-width:900px) { .card{height:176px;padding:6px 8px}.chart-wrap{height:132px}.axis{font-size:38px}.day-label{font-size:28px} }
       </style>
       <div class="card">
         <div class="chart-wrap"></div>
@@ -119,9 +119,6 @@ class TibberPriceCard extends HTMLElement {
     tomorrow.setHours(0, 0, 0, 0);
     const hasTomorrow = (this._rows || []).some(p => p.time >= tomorrow);
     this.mode = hasTomorrow ? 'two' : 'today';
-    this.shadowRoot.querySelectorAll('.tab').forEach(button => {
-      button.classList.toggle('active', button.dataset.mode === this.mode);
-    });
   }
 
   _rowsFromHelpers() {

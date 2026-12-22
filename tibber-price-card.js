@@ -33,7 +33,7 @@ class TibberPriceCard extends HTMLElement {
     this.shadowRoot.innerHTML = `
       <style>
         :host { display:block; --card-bg:#111c2e; --panel-bg:#171f31; --text:#f4f6fa; --muted:#9ca8ba; }
-        .card { height:176px; border-radius:18px; background:var(--card-bg); color:var(--text); overflow:hidden; padding:6px 8px; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
+        .card { height:240px; border-radius:18px; background:var(--card-bg); color:var(--text); overflow:hidden; padding:6px 8px; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; }
         .ring { width:72px; height:72px; margin:0 auto 2px; position:relative; }
         .ring svg { width:100%; height:100%; transform:rotate(-90deg); }
         .ring-track { fill:none; stroke:#26354a; stroke-width:15; }
@@ -44,7 +44,7 @@ class TibberPriceCard extends HTMLElement {
         .interval { margin-top:3px; color:#aeb7c4; font-size:9px; }
         .average { position:absolute; left:84px; top:20px; font-size:16px; line-height:1.1; font-weight:650; }
         .taxnote { position:absolute; left:84px; top:44px; color:#9da7b6; font-size:8px; line-height:1.2; white-space:nowrap; }
-        .chart-wrap { height:132px; width:100%; position:relative; }
+        .chart-wrap { height:228px; width:100%; position:relative; }
         .chart-wrap svg { width:100%; height:100%; display:block; }
         .axis { fill:#bac4d1; font-size:18px; font-weight:600; }
         .grid { stroke:#27384e; stroke-width:1; }
@@ -58,7 +58,7 @@ class TibberPriceCard extends HTMLElement {
         .now-dot-inner { fill:#222a38; }
         .day-label { fill:#d0d6df; font-size:18px; font-weight:600; text-anchor:middle; }
         .status { position:absolute; right:20px; top:18px; color:#718096; font-size:12px; }
-        @media (max-width:900px) { .card{height:176px;padding:6px 8px}.chart-wrap{height:132px}.axis{font-size:18px}.day-label{font-size:18px} }
+        @media (max-width:900px) { .card{height:240px;padding:6px 8px}.chart-wrap{height:228px}.axis{font-size:18px}.day-label{font-size:18px} }
       </style>
       <div class="card">
         <div class="chart-wrap"></div>
@@ -234,7 +234,7 @@ class TibberPriceCard extends HTMLElement {
     </svg>`;
   }
 
-  getCardSize() { return 2; }
+  getCardSize() { return 3; }
 }
 customElements.define('tibber-price-card', TibberPriceCard);
 window.customCards = window.customCards || [];

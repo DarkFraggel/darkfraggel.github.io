@@ -8,7 +8,7 @@ class TibberPriceCard extends HTMLElement {
       current_entity: 'sensor.electricity_price_bastorp_255',
       ...config,
     };
-    this.mode = this.config.default_mode || 'two';
+    this.mode = 'two';
     this._modeChosen = false;
   }
 
@@ -46,7 +46,7 @@ class TibberPriceCard extends HTMLElement {
         .taxnote { position:absolute; left:84px; top:44px; color:#9da7b6; font-size:8px; line-height:1.2; white-space:nowrap; }
         .chart-wrap { height:132px; width:100%; position:relative; }
         .chart-wrap svg { width:100%; height:100%; display:block; }
-        .axis { fill:#8f99a8; font-size:10px; }
+        .axis { fill:#aeb8c7; font-size:22px; font-weight:560; }
         .grid { stroke:#27384e; stroke-width:1; }
         .divider { stroke:#65748a; stroke-width:1.5; stroke-dasharray:2 2; }
         .area-high { fill:url(#highGradient); }
@@ -56,28 +56,13 @@ class TibberPriceCard extends HTMLElement {
         .now-line { stroke:#8090a5; stroke-width:2; }
         .now-dot-outer { fill:#ef9a61; stroke:#8f5a3d; stroke-width:7; }
         .now-dot-inner { fill:#222a38; }
-        .day-label { fill:#afb8c5; font-size:11px; font-weight:500; text-anchor:middle; }
-        .tabs { height:32px; margin-top:4px; display:grid; grid-template-columns:1fr 1fr 1fr; border-radius:16px; background:#5a606f; overflow:hidden; }
-        .tab { appearance:none; border:0; background:transparent; color:#dfe4ec; font-size:11px; line-height:1; font-weight:720; white-space:nowrap; cursor:pointer; }
-        .tab.active { background:#1d2638; color:#fff; margin:2px; border-radius:14px; box-shadow:0 1px 5px #0005; }
+        .day-label { fill:#afb8c5; font-size:16px; font-weight:600; text-anchor:middle; }
         .status { position:absolute; right:20px; top:18px; color:#718096; font-size:12px; }
-        @media (max-width:900px) { .card{height:176px;padding:6px 8px}.chart-wrap{height:132px}.tab{font-size:11px} }
+        @media (max-width:900px) { .card{height:176px;padding:6px 8px}.chart-wrap{height:132px}.axis{font-size:22px}.day-label{font-size:16px} }
       </style>
       <div class="card">
         <div class="chart-wrap"></div>
-        <div class="tabs">
-          <button class="tab active" data-mode="today">I dag</button>
-          <button class="tab" data-mode="tomorrow">I morgon</button>
-          <button class="tab" data-mode="two">2 dagar</button>
-        </div>
       </div>`;
-
-    this.shadowRoot.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
-      this.mode = button.dataset.mode;
-      this._modeChosen = true;
-      this.shadowRoot.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === button));
-      this._render();
-    }));
   }
 
   async _fetchPrices(force = false) {

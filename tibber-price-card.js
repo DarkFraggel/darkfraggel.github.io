@@ -46,7 +46,7 @@ class TibberPriceCard extends HTMLElement {
         .taxnote { position:absolute; left:84px; top:44px; color:#9da7b6; font-size:8px; line-height:1.2; white-space:nowrap; }
         .chart-wrap { height:228px; width:100%; position:relative; }
         .chart-wrap svg { width:100%; height:100%; display:block; }
-        .axis { fill:#bac4d1; font-size:18px; font-weight:600; }
+        .axis { fill:#bac4d1; font-size:20px; font-weight:600; }
         .grid { stroke:#27384e; stroke-width:1; }
         .divider { stroke:#65748a; stroke-width:1.5; stroke-dasharray:2 2; }
         .area-high { fill:url(#highGradient); }
@@ -56,9 +56,9 @@ class TibberPriceCard extends HTMLElement {
         .now-line { stroke:#8090a5; stroke-width:2; }
         .now-dot-outer { fill:#ef9a61; stroke:#8f5a3d; stroke-width:7; }
         .now-dot-inner { fill:#222a38; }
-        .day-label { fill:#d0d6df; font-size:18px; font-weight:600; text-anchor:middle; }
+        .day-label { fill:#d0d6df; font-size:20px; font-weight:600; text-anchor:middle; }
         .status { position:absolute; right:20px; top:18px; color:#718096; font-size:12px; }
-        @media (max-width:900px) { .card{height:240px;padding:6px 8px}.chart-wrap{height:228px}.axis{font-size:18px}.day-label{font-size:18px} }
+        @media (max-width:900px) { .card{height:240px;padding:6px 8px}.chart-wrap{height:228px}.axis{font-size:20px}.day-label{font-size:20px} }
       </style>
       <div class="card">
         <div class="chart-wrap"></div>

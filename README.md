@@ -17,7 +17,7 @@ Inget innehåll här är hemligt – allt är publikt åtkomligt via `https://da
 |---|---|
 | `power-flow-card-plus.js` | Custom card (v0.6.1, flixlix/power-flow-card-plus) – animerat elflödeskort på HA-dashboarderna |
 | `swipe-navigation.js` | Frontend-modul (v1.16.3, zanna-37/hass-swipe-navigation) – svep mellan dashboard-flikar |
-| `tibber-price-card.js` | Anpassat elpriskort – Tibber 15-minuterspriser, dagens/i morgonsprisgraf och snittpris |
+| `tibber-price-card.js` | Anpassat elpriskort – Tibber 15-minuterspriser och automatisk prisgraf med adaptiv öreskala |
 | `.well-known/appspecific/com.tesla.3p.public-key.pem` | Publik nyckel för Tesla Fleet API (HA-integrationen för Teslan "Findus") |
 | `.nojekyll` | Krävs! Utan den ignorerar GitHub Pages `.well-known/`-katalogen (Jekyll hoppar över dot-mappar) |
 | `index.html` | Platshållare, triggade första Pages-deployen |

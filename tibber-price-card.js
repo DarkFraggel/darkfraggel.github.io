@@ -92,7 +92,11 @@ class TibberPriceCard extends HTMLElement {
       const data = result?.response?.prices;
       let rows = homeName && data?.[homeName] ? data[homeName] : (data ? Object.values(data)[0] : null);
       if (!rows?.length) throw new Error('Inga Tibber-priser kunde hämtas');
-      this._rows = rows.map(p => ({ time: new Date(p.start_time), price: Number(p.price) * 100 }));
+      this._rows = rows
+        .filter(p => p.price !== null && p.price !== '' && Number.isFinite(Number(p.price)))
+        .map(p => ({ time: new Date(p.start_time), price: Number(p.price) * 100 }))
+        .filter(p => Number.isFinite(p.time.getTime()));
+      if (!this._rows.length) throw new Error('Inga giltiga Tibber-priser kunde hämtas');
       this._lastFetch = Date.now();
       this._applyAvailableDefault();
       this._render();
@@ -132,7 +136,7 @@ class TibberPriceCard extends HTMLElement {
       date.setDate(date.getDate() + dayOffset);
       date.setHours(Number(match[1]), 0, 0, 0);
       return { time: date, price: Number(match[2]) * 100 };
-    }).filter(Boolean);
+    }).filter(p => p && Number.isFinite(p.price));
     return [...parse(today, 0), ...parse(tomorrow, 1)];
   }
 
@@ -179,8 +183,16 @@ class TibberPriceCard extends HTMLElement {
     const allPrices = rows.map(r=>r.price);
     const overallMin = Math.min(...allPrices);
     const overallMax = Math.max(...allPrices);
-    const low = Math.floor((Math.min(100,overallMin)-50)/50)*50;
-    const high = Math.ceil((Math.max(500,overallMax)+50)/50)*50;
+    const minValue = Math.min(0, overallMin);
+    const maxValue = Math.max(0, overallMax);
+    const range = Math.max(maxValue - minValue, 4);
+    const rawStep = range * 1.1 / 5;
+    const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+    const step = Math.max(1, [1, 2, 2.5, 5, 10].find(n => n * magnitude >= rawStep) * magnitude);
+    const low = Math.floor((minValue < 0 ? minValue - range * 0.05 : 0) / step) * step;
+    const high = maxValue > 0
+      ? Math.ceil((maxValue + range * 0.05) / step) * step
+      : minValue < 0 ? 0 : step * 4;
 
     const x = t => left + ((t-start)/(end-start))*plotW;
     const y = v => top + (high-v)/(high-low)*plotH;
@@ -195,7 +207,8 @@ class TibberPriceCard extends HTMLElement {
     const area = `${line} L${x(rows.at(-1).time).toFixed(1)},${baseline.toFixed(1)} L${x(rows[0].time).toFixed(1)},${baseline.toFixed(1)} Z`;
 
     const stepTicks = [];
-    for(let v=low; v<=high; v+=100) stepTicks.push(v);
+    const tickCount = Math.round((high - low) / step);
+    for (let i = 0; i <= tickCount; i++) stepTicks.push(Number((low + i * step).toFixed(2)));
     const grid = stepTicks.map(v=>`<line class="grid" x1="${left}" y1="${y(v)}" x2="${width-right}" y2="${y(v)}"/><text class="axis" x="${left-12}" y="${y(v)+7}" text-anchor="end">${v}</text>`).join('');
 
     const hourTicks=[];
